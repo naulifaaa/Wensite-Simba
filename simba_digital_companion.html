@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMBA Digital Companion - Smart Stroke Rehabilitation Platform</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        simba: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .bg-pattern {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; color: black; }
+        }
+        .print-only { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+
+    <!-- TOP EMERGENCY BANNER -->
+    <div class="bg-rose-600 text-white text-xs sm:text-sm py-2 px-4 text-center font-medium flex items-center justify-center gap-2 no-print">
+        <span><i class="fa-solid fa-triangle-exclamation animate-pulse"></i> Tanda Bahaya Stroke Berulang (FAST): Wajah mencong, Lengan lemah, Bicara pelo.</span>
+        <button onclick="showEmergencyModal()" class="underline font-bold hover:text-rose-200 ml-2">Buka Kontak Darurat</button>
+    </div>
+
+    <!-- MAIN NAVIGATION BAR -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-simba-600 to-teal-400 text-white flex items-center justify-center text-xl font-black shadow-md shadow-simba-200">
+                        S
+                    </div>
+                    <div>
+                        <span class="font-bold text-lg text-slate-900 tracking-tight">SIMBA <span class="text-simba-600 font-extrabold">Companion</span></span>
+                        <p class="text-[10px] text-slate-500 font-medium hidden sm:block">Sensory Integration Manipulation Board</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Nav Links -->
+                <div class="hidden lg:flex items-center space-x-1 xl:space-x-2 text-sm font-medium">
+                    <button onclick="switchTab('home')" id="nav-home" class="nav-btn px-3 py-2 rounded-lg text-simba-700 bg-simba-50 font-semibold"><i class="fa-solid fa-house mr-1.5"></i>Beranda</button>
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-chart-line mr-1.5"></i>Dashboard</button>
+                    <button onclick="switchTab('exercises')" id="nav-exercises" class="nav-btn px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-hand-sparkles mr-1.5"></i>Panduan Latihan</button>
+                    <button onclick="switchTab('daily')" id="nav-daily" class="nav-btn px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-calendar-check mr-1.5"></i>Latihan Harian</button>
+                    <button onclick="switchTab('academy')" id="nav-academy" class="nav-btn px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-graduation-cap mr-1.5"></i>Edukasi</button>
+                    <button onclick="switchTab('therapist')" id="nav-therapist" class="nav-btn px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-user-doctor mr-1.5"></i>Fisioterapis</button>
+                    <button onclick="switchTab('family')" id="nav-family" class="nav-btn px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100"><i class="fa-solid fa-users mr-1.5"></i>Pendamping</button>
+                </div>
+
+                <!-- Action Button -->
+                <div class="hidden sm:flex items-center gap-2">
+                    <button onclick="switchTab('smart-rec')" class="bg-gradient-to-r from-simba-600 to-teal-600 hover:from-simba-700 hover:to-teal-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> Rekomendasi
+                    </button>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="flex items-center lg:hidden">
+                    <button onclick="toggleMobileMenu()" class="text-slate-600 hover:text-slate-900 p-2 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl" id="menu-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Nav Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 pt-2 pb-4 space-y-1 text-sm font-medium">
+            <button onclick="switchTab('home')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 flex items-center gap-2"><i class="fa-solid fa-house text-simba-600"></i>Beranda</button>
+            <button onclick="switchTab('dashboard')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 flex items-center gap-2"><i class="fa-solid fa-chart-line text-blue-600"></i>Dashboard Pasien</button>
+            <button onclick="switchTab('exercises')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 flex items-center gap-2"><i class="fa-solid fa-hand-sparkles text-amber-500"></i>Panduan Latihan SIMBA</button>
+            <button onclick="switchTab('daily')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 flex items-center gap-2"><i class="fa-solid fa-calendar-check text-emerald-600"></i>Latihan Harian</button>
+            <button onclick="switchTab('smart-rec')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 flex items-center gap-2"><i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i>Smart Exercise AI</button>
+            <button onclick="switchTab('academy')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 flex items-center gap-2"><i class="fa-solid fa-graduation-cap text-indigo-600"></i>Stroke Academy</button>
+            <button onclick="switchTab('therapist')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 flex items-center gap-2"><i class="fa-solid fa-user-doctor text-cyan-600"></i>Therapist Dashboard</button>
+            <button onclick="switchTab('family')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 flex items-center gap-2"><i class="fa-solid fa-users text-rose-500"></i>Family Corner & Pendamping</button>
+            <button onclick="switchTab('reports')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 flex items-center gap-2"><i class="fa-solid fa-file-pdf text-red-600"></i>Laporan Rehabilitasi</button>
+            <button onclick="switchTab('map')" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 flex items-center gap-2"><i class="fa-solid fa-hospital text-teal-600"></i>Peta Ekosistem & RS</button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-grow">
+
+        <!-- ==================== HOME SECTION ==================== -->
+        <section id="sec-home" class="tab-content transition-opacity duration-300">
+            <!-- Hero Header -->
+            <div class="relative bg-gradient-to-b from-slate-900 via-slate-800 to-simba-900 text-white py-16 sm:py-24 px-4 overflow-hidden">
+                <div class="absolute inset-0 opacity-20 bg-pattern"></div>
+                <div class="max-w-5xl mx-auto relative z-10 text-center space-y-6">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-simba-500/20 text-simba-300 border border-simba-500/30">
+                        <i class="fa-solid fa-shield-heart text-simba-400"></i> SIMBA Digital Rehabilitation Ecosystem
+                    </span>
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                        Halo, Selamat Datang di <span class="text-transparent bg-clip-text bg-gradient-to-r from-simba-400 to-teal-200">SIMBA Companion</span>
+                    </h1>
+                    <p class="text-lg sm:text-2xl font-light text-slate-300 max-w-3xl mx-auto italic">
+                        "Recover Better. Train Smarter. Live Independently."
+                    </p>
+                    <p class="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
+                        SIMBA bukan hanya sebuah papan terapi. SIMBA merupakan media rehabilitasi sensorimotor berbasis aktivitas fungsional yang terintegrasi dengan platform digital untuk mendukung pemulihan ekstremitas atas pasien pasca stroke secara efektif, terukur, dan berkesinambungan.
+                    </p>
+                    <div class="pt-4 flex flex-wrap justify-center gap-3 sm:gap-4">
+                        <button onclick="switchTab('exercises')" class="bg-simba-500 hover:bg-simba-600 text-white font-bold px-6 py-3.5 rounded-xl shadow-lg hover:shadow-simba-500/30 transition flex items-center gap-2 text-base">
+                            <i class="fa-solid fa-circle-play text-lg"></i> Mulai Terapi
+                        </button>
+                        <button onclick="switchTab('dashboard')" class="bg-white/10 hover:bg-white/20 text-white font-semibold px-6 py-3.5 rounded-xl backdrop-blur border border-white/20 transition flex items-center gap-2 text-base">
+                            <i class="fa-solid fa-chart-pie"></i> Dashboard
+                        </button>
+                        <button onclick="switchTab('academy')" class="bg-white/10 hover:bg-white/20 text-white font-semibold px-6 py-3.5 rounded-xl backdrop-blur border border-white/20 transition flex items-center gap-2 text-base">
+                            <i class="fa-solid fa-book-open"></i> Edukasi Stroke
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABOUT SIMBA DETAILED SECTION -->
+            <div class="max-w-6xl mx-auto px-4 py-12 space-y-16">
+                <!-- Banner Image Simulation -->
+                <div class="relative rounded-3xl overflow-hidden shadow-xl bg-slate-900 border border-slate-200 h-64 sm:h-80 flex items-center justify-center text-center p-6 group">
+                    <div class="absolute inset-0 bg-cover bg-center opacity-40 mix-blend-overlay" style="background-image: url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=80');"></div>
+                    <div class="relative z-10 max-w-3xl space-y-3">
+                        <span class="text-xs font-bold uppercase tracking-widest text-simba-400 bg-simba-950/80 px-3 py-1 rounded-full border border-simba-500/30">Inovasi Rehabilitasi Terpadu</span>
+                        <h2 class="text-2xl sm:text-4xl font-bold text-white">Integrasi Papan Fisik & Platform Digital Companion</h2>
+                        <p class="text-slate-200 text-xs sm:text-sm">Menghubungkan stimulasi fisik langsung pada Sensory Integration Manipulation Board dengan sistem pemantauan perkembangan dan panduan digital real-time.</p>
+                    </div>
+                </div>
+
+                <!-- What is SIMBA & Why Developed -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition">
+                        <div class="w-12 h-12 bg-simba-100 text-simba-700 rounded-xl flex items-center justify-center text-xl font-bold mb-4">
+                            <i class="fa-solid fa-hands-holding-child"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-3">Apa itu SIMBA?</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            <strong>SIMBA (Sensory Integration Manipulation Board)</strong> merupakan inovasi papan rehabilitasi sensorimotor berbasis aktivitas fungsional yang dirancang untuk membantu pemulihan fungsi ekstremitas atas pada pasien pasca stroke. SIMBA mengintegrasikan berbagai latihan terapeutik dalam satu media yang interaktif untuk melatih kemampuan sensorik, koordinasi, kekuatan genggam, ketangkasan jari, serta keterampilan motorik halus.
+                        </p>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            Dilengkapi dengan <strong>SIMBA Digital Companion</strong>, platform web yang menyediakan panduan latihan, pencatatan perkembangan, edukasi, serta pemantauan rehabilitasi secara terarah, terukur, dan mudah diakses kapan saja.
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition">
+                        <div class="w-12 h-12 bg-blue-100 text-blue-700 rounded-xl flex items-center justify-center text-xl font-bold mb-4">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-3">Mengapa SIMBA Dikembangkan?</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            Stroke merupakan salah satu penyebab utama disabilitas. Sebagian besar penyintas stroke mengalami gangguan fungsi ekstremitas atas, seperti kesulitan menggenggam benda, menggerakkan jari, menulis, hingga melakukan aktivitas sehari-hari secara mandiri.
+                        </p>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            SIMBA hadir mengatasi tantangan rehabilitasi konvensional seperti keterbatasan media terapi menarik, rendahnya kepatuhan latihan mandiri di rumah, kurangnya pemantauan berkesinambungan, serta minimnya edukasi bagi keluarga pendamping.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Sensorimotor & Routine Rehabilitation Rationale -->
+                <div class="bg-gradient-to-br from-simba-50 to-teal-50 rounded-3xl p-6 sm:p-10 border border-simba-200/80">
+                    <div class="text-center max-w-3xl mx-auto mb-10">
+                        <h3 class="text-2xl font-bold text-slate-900">Mengapa Latihan Sensorimotor & Rutin Sangat Penting?</h3>
+                        <p class="text-slate-600 text-sm mt-2">Pemulihan fungsi tidak hanya bergantung pada kekuatan otot, tetapi juga memerlukan stimulasi sensorik dan pembentukan kembali jalur saraf otak (Neuroplastisitas).</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                            <i class="fa-solid fa-eye text-2xl text-simba-600 mb-2"></i>
+                            <h4 class="font-bold text-slate-800 text-xs sm:text-sm">Koordinasi Mata-Tangan</h4>
+                            <p class="text-slate-500 text-[11px] mt-1">Hand-Eye Coordination</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                            <i class="fa-solid fa-hand-fist text-2xl text-simba-600 mb-2"></i>
+                            <h4 class="font-bold text-slate-800 text-xs sm:text-sm">Kekuatan Genggam</h4>
+                            <p class="text-slate-500 text-[11px] mt-1">Grip & Pinch Strength</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                            <i class="fa-solid fa-hand-pointer text-2xl text-simba-600 mb-2"></i>
+                            <h4 class="font-bold text-slate-800 text-xs sm:text-sm">Ketangkasan Jari</h4>
+                            <p class="text-slate-500 text-[11px] mt-1">Finger Dexterity & Fine Motor</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100">
+                            <i class="fa-solid fa-[#000] fa-feather text-2xl text-simba-600 mb-2"></i>
+                            <h4 class="font-bold text-slate-800 text-xs sm:text-sm">Stimulasi Sensorik</h4>
+                            <p class="text-slate-500 text-[11px] mt-1">Tactile & ADL Training</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Who Can Use SIMBA -->
+                <div>
+                    <h3 class="text-2xl font-bold text-slate-900 text-center mb-8">Siapa yang Dapat Menggunakan SIMBA?</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="flex gap-4 p-4 bg-white rounded-xl border border-slate-200">
+                            <div class="text-3xl text-simba-600"><i class="fa-solid fa-user"></i></div>
+                            <div>
+                                <h4 class="font-bold text-slate-900">Pasien Pasca Stroke</h4>
+                                <p class="text-xs text-slate-600 mt-1">Media latihan terstruktur untuk memulihkan fungsi ekstremitas atas.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 p-4 bg-white rounded-xl border border-slate-200">
+                            <div class="text-3xl text-blue-600"><i class="fa-solid fa-user-doctor"></i></div>
+                            <div>
+                                <h4 class="font-bold text-slate-900">Fisioterapis</h4>
+                                <p class="text-xs text-slate-600 mt-1">Menyusun program latihan, memantau perkembangan, dan evaluasi hasil.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 p-4 bg-white rounded-xl border border-slate-200">
+                            <div class="text-3xl text-emerald-600"><i class="fa-solid fa-hospital"></i></div>
+                            <div>
+                                <h4 class="font-bold text-slate-900">Rumah Sakit</h4>
+                                <p class="text-xs text-slate-600 mt-1">Layanan rehabilitasi medik yang lebih inovatif dan terukur.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 p-4 bg-white rounded-xl border border-slate-200">
+                            <div class="text-3xl text-purple-600"><i class="fa-solid fa-stethoscope"></i></div>
+                            <div>
+                                <h4 class="font-bold text-slate-900">Klinik Fisioterapi</h4>
+                                <p class="text-xs text-slate-600 mt-1">Alat terapi interaktif yang meningkatkan kualitas layanan.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 p-4 bg-white rounded-xl border border-slate-200">
+                            <div class="text-3xl text-teal-600"><i class="fa-solid fa-house-medical"></i></div>
+                            <div>
+                                <h4 class="font-bold text-slate-900">Puskesmas</h4>
+                                <p class="text-xs text-slate-600 mt-1">Rehabilitasi berbasis komunitas untuk memperluas akses kesehatan primer.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-4 p-4 bg-white rounded-xl border border-slate-200">
+                            <div class="text-3xl text-rose-600"><i class="fa-solid fa-heart-pulse"></i></div>
+                            <div>
+                                <h4 class="font-bold text-slate-900">Home Care & Caregiver</h4>
+                                <p class="text-xs text-slate-600 mt-1">Panduan latihan mandiri di rumah dengan pendampingan keluarga.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vision & Mission -->
+                <div class="bg-slate-900 text-white rounded-3xl p-8 sm:p-12 space-y-6">
+                    <div class="text-center max-w-2xl mx-auto space-y-2">
+                        <span class="text-xs font-semibold text-simba-400 tracking-widest uppercase">Arah & Komitmen</span>
+                        <h3 class="text-3xl font-extrabold">Visi & Misi SIMBA</h3>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
+                        <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700">
+                            <h4 class="text-lg font-bold text-simba-400 mb-2 flex items-center gap-2"><i class="fa-solid fa-eye"></i> VISI</h4>
+                            <p class="text-sm text-slate-300 leading-relaxed">
+                                Menjadi ekosistem rehabilitasi sensorimotor berbasis aktivitas fungsional yang inovatif, mudah diakses, dan berkelanjutan untuk mendukung pemulihan serta meningkatkan kualitas hidup pasien pasca stroke.
+                            </p>
+                        </div>
+                        <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700">
+                            <h4 class="text-lg font-bold text-teal-300 mb-2 flex items-center gap-2"><i class="fa-solid fa-bullseye"></i> MISI</h4>
+                            <ul class="text-xs sm:text-sm text-slate-300 space-y-2 list-disc list-inside">
+                                <li>Mengembangkan media rehabilitasi inovatif, interaktif, & fungsional.</li>
+                                <li>Mendukung fisioterapis memberikan terapi efektif & terukur.</li>
+                                <li>Meningkatkan kepatuhan latihan mandiri pasien.</li>
+                                <li>Memberdayakan keluarga sebagai mitra aktif pemulihan.</li>
+                                <li>Mengintegrasikan teknologi digital dalam ekosistem rehabilitasi.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== DASHBOARD PASIEN ==================== -->
+        <section id="sec-dashboard" class="tab-content hidden">
+            <div class="max-w-7xl mx-auto px-4 py-8 space-y-8">
+
+                <!-- Header Profile & Status Card -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-slate-100 pb-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 rounded-2xl bg-simba-100 text-simba-700 flex items-center justify-center text-2xl font-bold border border-simba-200">
+                                <i class="fa-solid fa-user-large"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h2 class="text-2xl font-bold text-slate-900" id="dash-patient-name">Ibu. Anita Wijaya</h2>
+                                    <span class="bg-emerald-100 text-emerald-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">Pasien Aktif</span>
+                                </div>
+                                <p class="text-sm text-slate-500 mt-0.5">58 Tahun • Stroke Iskemik (Hemiparese Kanan) • Hari ke-16 Terapi</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-3">
+                            <div class="bg-slate-50 px-4 py-2 rounded-xl border border-slate-200">
+                                <span class="text-xs text-slate-500 block">Fisioterapis</span>
+                                <span class="text-sm font-semibold text-slate-800">ft. Selvi Restiyana, S.Ft</span>
+                            </div>
+                            <div class="bg-slate-50 px-4 py-2 rounded-xl border border-slate-200">
+                                <span class="text-xs text-slate-500 block">Mulai Terapi</span>
+                                <span class="text-sm font-semibold text-slate-800">12 Juli 2026</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Summary Bar -->
+                    <div class="pt-6 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                        <div class="md:col-span-2 space-y-3">
+                            <div class="flex justify-between text-sm">
+                                <span class="font-bold text-slate-800 flex items-center gap-2">
+                                    <i class="fa-solid fa-bullseye text-simba-600"></i> Target Mingguan (Minggu ke-3)
+                                </span>
+                                <span class="font-extrabold text-simba-600" id="progress-percent-text">80% Tercapai</span>
+                            </div>
+                            <div class="w-full bg-slate-100 h-4 rounded-full overflow-hidden p-0.5 border border-slate-200">
+                                <div id="progress-bar-fill" class="bg-gradient-to-r from-simba-500 to-teal-500 h-full rounded-full transition-all duration-500" style="width: 80%"></div>
+                            </div>
+                            <div class="flex flex-wrap gap-2 pt-1 text-xs">
+                                <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 font-medium rounded-lg border border-emerald-200"><i class="fa-solid fa-check text-emerald-600 mr-1"></i>Koordinasi Tangan</span>
+                                <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 font-medium rounded-lg border border-emerald-200"><i class="fa-solid fa-check text-emerald-600 mr-1"></i>Pinch Grip</span>
+                                <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 font-medium rounded-lg border border-emerald-200"><i class="fa-solid fa-check text-emerald-600 mr-1"></i>Finger Dexterity</span>
+                                <span class="px-2.5 py-1 bg-amber-50 text-amber-700 font-medium rounded-lg border border-amber-200"><i class="fa-solid fa-clock text-amber-600 mr-1"></i>Sensory Re-education</span>
+                            </div>
+                        </div>
+
+                        <!-- Badge Quick Widget -->
+                        <div class="bg-gradient-to-br from-amber-50 to-orange-50 p-4 rounded-2xl border border-amber-200 flex items-center gap-4">
+                            <div class="w-12 h-12 bg-amber-500 text-white rounded-full flex items-center justify-center text-2xl shadow-md">
+                                <i class="fa-solid fa-award"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-semibold text-amber-800 uppercase tracking-wider block">Pencapaian Saat Ini</span>
+                                <h4 class="font-bold text-amber-900 text-sm">Consistent Fighter 🥈</h4>
+                                <p class="text-xs text-amber-700">7 Hari Latihan Tanpa Putus!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts & Stats Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Progress Chart -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-lg">Grafik Evaluasi Perkembangan</h3>
+                                <p class="text-xs text-slate-500">Perbandingan Finger Dexterity vs Koordinasi Tangan</p>
+                            </div>
+                            <span class="text-xs bg-slate-100 text-slate-600 px-3 py-1 rounded-full font-medium">4 Minggu Terakhir</span>
+                        </div>
+                        <div class="h-64 sm:h-72 w-full">
+                            <canvas id="patientProgressChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Daily Reminders & Today Tasks -->
+                    <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-5">
+                        <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                            <i class="fa-solid fa-bell text-amber-500 text-xl"></i>
+                            <h3 class="font-bold text-slate-900">Jadwal & Pengingat Hari Ini</h3>
+                        </div>
+
+                        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl space-y-1">
+                            <div class="flex justify-between items-center text-xs text-amber-800 font-bold">
+                                <span><i class="fa-solid fa-clock mr-1"></i>Sesi Latihan Pagi</span>
+                                <span class="bg-amber-200 px-2 py-0.5 rounded text-[10px]">20 Menit</span>
+                            </div>
+                            <p class="text-xs text-amber-900 font-medium">Target Utama: Finger Dexterity & Hand-Eye Coordination</p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Modul Wajib Hari Ini</h4>
+                            <div class="space-y-2 text-xs">
+                                <label class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100">
+                                    <span class="flex items-center gap-2 font-medium"><i class="fa-solid fa-file-zipper text-indigo-600"></i> Zipper Training (10x)</span>
+                                    <input type="checkbox" checked class="w-4 h-4 text-simba-600 rounded">
+                                </label>
+                                <label class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100">
+                                    <span class="flex items-center gap-2 font-medium"><i class="fa-solid fa-calculator text-emerald-600"></i> Calculator Keypad (20x)</span>
+                                    <input type="checkbox" checked class="w-4 h-4 text-simba-600 rounded">
+                                </label>
+                                <label class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-100">
+                                    <span class="flex items-center gap-2 font-medium"><i class="fa-solid fa-[#000] fa-bell text-amber-600"></i> Bell Training (15x)</span>
+                                    <input type="checkbox" class="w-4 h-4 text-simba-600 rounded">
+                                </label>
+                            </div>
+                        </div>
+
+                        <button onclick="switchTab('daily')" class="w-full bg-simba-600 hover:bg-simba-700 text-white font-semibold py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-2">
+                            Buka Latihan Harian Lengkap <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== EXERCISE GUIDES SECTION ==================== -->
+        <section id="sec-exercises" class="tab-content hidden">
+            <div class="max-w-7xl mx-auto px-4 py-8 space-y-8">
+                <!-- Header -->
+                <div class="bg-gradient-to-r from-simba-800 to-teal-800 text-white rounded-3xl p-8 shadow-md">
+                    <span class="text-xs font-semibold text-simba-300 uppercase tracking-widest block mb-1">Interactive Functional Training</span>
+                    <h2 class="text-3xl font-extrabold">SIMBA Exercise Guide</h2>
+                    <p class="text-sm text-slate-200 mt-2 max-w-2xl">
+                        Panduan latihan sistematis berbasis aktivitas fungsional. Setiap komponen papan SIMBA memiliki tujuan terapeutik khusus untuk menstimulasi sensorimotor ekstremitas atas.
+                    </p>
+                </div>
+
+                <!-- Exercise Filter Tabs -->
+                <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3" id="exercise-tabs">
+                    <button onclick="filterExercise('all')" class="ex-tab-btn active px-4 py-2 rounded-xl text-xs font-bold bg-simba-600 text-white">Semua Component</button>
+                    <button onclick="filterExercise('motor')" class="ex-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Motorik & Genggam</button>
+                    <button onclick="filterExercise('dexterity')" class="ex-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Ketangkasan Jari</button>
+                    <button onclick="filterExercise('sensory')" class="ex-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Sensori & Tulis</button>
+                </div>
+
+                <!-- EXERCISES GRID -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="exercise-cards-container">
+
+                    <!-- 1. ZIPPER -->
+                    <div class="ex-card motor dexterity bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="bg-indigo-100 text-indigo-800 text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase">1. Zipper Training</span>
+                                <span class="text-amber-400 text-xs font-bold">⭐⭐☆☆☆</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">Latihan Resleting</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                                Melatih koordinasi bilateral kedua tangan, ketangkasan jari, dan sequencing movement untuk kemandirian berpakaian.
+                            </p>
+                            <div class="bg-slate-50 p-3 rounded-xl space-y-1.5 text-xs text-slate-700 mb-4 border border-slate-100">
+                                <div><strong>Dosis:</strong> 10 Repetisi (2-3 Set, rest 30d)</div>
+                                <div><strong>Target:</strong> Motorik halus & Koordinasi mata-tangan</div>
+                            </div>
+                        </div>
+                        <button onclick="openExerciseModal('zipper')" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-circle-info"></i> Detail & Cara Kerja
+                        </button>
+                    </div>
+
+                    <!-- 2. SPINNER -->
+                    <div class="ex-card motor bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="bg-cyan-100 text-cyan-800 text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase">2. Spinner Training</span>
+                                <span class="text-amber-400 text-xs font-bold">⭐⭐⭐☆☆</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">Rotasi & Pronasi-Supinasi</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                                Melatih gerakan pronasi-supinasi lengan bawah serta stabilitas pergelangan tangan untuk aktivitas membuka pintu/botol.
+                            </p>
+                            <div class="bg-slate-50 p-3 rounded-xl space-y-1.5 text-xs text-slate-700 mb-4 border border-slate-100">
+                                <div><strong>Dosis:</strong> 20 Putaran (2 Set)</div>
+                                <div><strong>Target:</strong> Stabilitas pergelangan & Rotasi</div>
+                            </div>
+                        </div>
+                        <button onclick="openExerciseModal('spinner')" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-circle-info"></i> Detail & Cara Kerja
+                        </button>
+                    </div>
+
+                    <!-- 3. POM-POM TRANSFER -->
+                    <div class="ex-card dexterity bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="bg-pink-100 text-pink-800 text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase">3. Pom-Pom Transfer</span>
+                                <span class="text-amber-400 text-xs font-bold">⭐⭐⭐☆☆</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">Pinch Grip Transfer</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                                Melatih jepitan jari (pinch grip) ibu jari dan telunjuk untuk melatih kemampuan mengambil benda kecil seperti kancing/uang logam.
+                            </p>
+                            <div class="bg-slate-50 p-3 rounded-xl space-y-1.5 text-xs text-slate-700 mb-4 border border-slate-100">
+                                <div><strong>Dosis:</strong> 15-20 Benda (2 Set)</div>
+                                <div><strong>Target:</strong> Pinch Strength & Precision</div>
+                            </div>
+                        </div>
+                        <button onclick="openExerciseModal('pompom')" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-circle-info"></i> Detail & Cara Kerja
+                        </button>
+                    </div>
+
+                    <!-- 4. CALCULATOR TRAINING (INTERACTIVE SIMULATOR) -->
+                    <div class="ex-card dexterity bg-white rounded-2xl p-6 border border-simba-300 shadow-sm flex flex-col justify-between hover:shadow-md transition relative ring-2 ring-simba-500/20">
+                        <span class="absolute -top-3 right-4 bg-simba-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow">Interactive Simulator</span>
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase">4. Calculator Training</span>
+                                <span class="text-amber-400 text-xs font-bold">⭐⭐⭐⭐☆</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">Finger Isolation & Reaction</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                                Melatih isolasi pergerakan tiap jari, waktu reaksi, dan motor planning penekanan tombol hp/kalkulator.
+                            </p>
+                            <!-- Mini Simulator Interface -->
+                            <div class="bg-slate-900 p-3 rounded-xl text-white space-y-2 mb-4 text-center">
+                                <div class="text-[10px] text-slate-400">Instruksi: Tekan tombol <span id="calc-target-num" class="text-simba-400 font-bold text-sm">5</span></div>
+                                <div class="grid grid-cols-3 gap-1 max-w-[140px] mx-auto text-xs font-bold">
+                                    <button onclick="pressCalcSim(1)" class="bg-slate-800 hover:bg-slate-700 py-1.5 rounded">1</button>
+                                    <button onclick="pressCalcSim(2)" class="bg-slate-800 hover:bg-slate-700 py-1.5 rounded">2</button>
+                                    <button onclick="pressCalcSim(3)" class="bg-slate-800 hover:bg-slate-700 py-1.5 rounded">3</button>
+                                    <button onclick="pressCalcSim(4)" class="bg-slate-800 hover:bg-slate-700 py-1.5 rounded">4</button>
+                                    <button onclick="pressCalcSim(5)" class="bg-slate-800 hover:bg-slate-700 py-1.5 rounded">5</button>
+                                    <button onclick="pressCalcSim(6)" class="bg-slate-800 hover:bg-slate-700 py-1.5 rounded">6</button>
+                                </div>
+                                <div class="text-[10px] text-emerald-400" id="calc-sim-feedback">Score: 0 / 5</div>
+                            </div>
+                        </div>
+                        <button onclick="openExerciseModal('calculator')" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-book-open"></i> Panduan Lengkap
+                        </button>
+                    </div>
+
+                    <!-- 5. BELL TRAINING (AUDIO SIMULATOR) -->
+                    <div class="ex-card motor bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase">5. Bell Training</span>
+                                <span class="text-amber-400 text-xs font-bold">⭐⭐☆☆☆</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">Grip Strength & Sound Feedback</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                                Meningkatkan kekuatan genggaman tangan (hand grip strength) dan ketahanan otot dengan umpan balik auditori bel.
+                            </p>
+                            <!-- Audio Bell Button -->
+                            <div class="text-center my-3">
+                                <button onclick="ringBellSound()" class="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-400 to-amber-600 text-white shadow-lg active:scale-95 transition flex items-center justify-center text-2xl mx-auto border-4 border-amber-100">
+                                    <i class="fa-solid fa-[#000] fa-bell"></i>
+                                </button>
+                                <p class="text-[10px] text-slate-400 mt-1">Klik untuk mensimulasikan bunyi bel</p>
+                            </div>
+                        </div>
+                        <button onclick="openExerciseModal('bell')" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-circle-info"></i> Detail & Cara Kerja
+                        </button>
+                    </div>
+
+                    <!-- 6. TEXTURE SENSORY -->
+                    <div class="ex-card sensory bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="bg-purple-100 text-purple-800 text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase">6. Texture Sensory</span>
+                                <span class="text-amber-400 text-xs font-bold">⭐⭐☆☆☆</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">Tactile Discrimination</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                                Re-edukasi sensori perabaan dengan mengenali berbagai variasi tekstur (kasar, halus, spons, rumput) mata terbuka/tertutup.
+                            </p>
+                            <div class="bg-slate-50 p-3 rounded-xl space-y-1.5 text-xs text-slate-700 mb-4 border border-slate-100">
+                                <div><strong>Dosis:</strong> 5-10 Menit harian</div>
+                                <div><strong>Target:</strong> Persepsi taktil & Pemulihan rasa</div>
+                            </div>
+                        </div>
+                        <button onclick="openExerciseModal('texture')" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-circle-info"></i> Detail & Cara Kerja
+                        </button>
+                    </div>
+
+                    <!-- 7. WHITEBOARD (CANVAS TRACING SIMULATOR) -->
+                    <div class="ex-card sensory dexterity bg-white rounded-2xl p-6 border border-simba-300 shadow-sm flex flex-col justify-between hover:shadow-md transition md:col-span-2">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="bg-blue-100 text-blue-800 text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase">7. Whiteboard Training (Papan Tulis)</span>
+                                <span class="text-amber-400 text-xs font-bold">⭐⭐⭐☆☆</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">Motor Accuracy & Writing Prep</h3>
+                            <p class="text-xs text-slate-600 mb-4">
+                                Melatih kontrol gerakan bahu, siku, wrist, dan genggaman spidol. Latih tracing garis/lingkaran pada canvas digital di bawah ini:
+                            </p>
+                            <!-- Whiteboard Canvas Trace -->
+                            <div class="bg-slate-100 rounded-xl p-3 border border-slate-300">
+                                <div class="flex justify-between items-center mb-2 text-xs">
+                                    <span class="font-bold text-slate-700">Latihan Tracing Garis & Bentuk</span>
+                                    <button onclick="clearTraceCanvas()" class="text-xs bg-rose-100 text-rose-700 px-2 py-1 rounded hover:bg-rose-200"><i class="fa-solid fa-eraser"></i> Hapus Canvas</button>
+                                </div>
+                                <canvas id="traceCanvas" width="500" height="150" class="w-full bg-white rounded-lg border border-slate-300 cursor-crosshair touch-none"></canvas>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex gap-2">
+                            <button onclick="openExerciseModal('whiteboard')" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-circle-info"></i> Detail Level Tracing (Level 1-5)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 8. BALL TRANSFER -->
+                    <div class="ex-card motor bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="bg-teal-100 text-teal-800 text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase">8. Ball Transfer</span>
+                                <span class="text-amber-400 text-xs font-bold">⭐⭐⭐☆☆</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-2">Grasp & Release Control</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                                Memindahkan bola antar wadah. Melatih pelepasan genggaman terkoordinasi untuk aktivitas memegang gelas & benda rumah tangga.
+                            </p>
+                            <div class="bg-slate-50 p-3 rounded-xl space-y-1.5 text-xs text-slate-700 mb-4 border border-slate-100">
+                                <div><strong>Dosis:</strong> 10-20 Bola (2-3 Set)</div>
+                                <div><strong>Progress Level:</strong> Bola besar -> kecil -> tweezer</div>
+                            </div>
+                        </div>
+                        <button onclick="openExerciseModal('ball')" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-circle-info"></i> Detail & Cara Kerja
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== DAILY TRAINING SECTION ==================== -->
+        <section id="sec-daily" class="tab-content hidden">
+            <div class="max-w-5xl mx-auto px-4 py-8 space-y-8">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <span class="text-xs font-extrabold text-simba-600 uppercase tracking-wider block">Program Harian Otomatis</span>
+                        <h2 class="text-2xl font-bold text-slate-900">🎯 Daily Rehabilitation Schedule</h2>
+                        <p class="text-xs text-slate-500 mt-1">Variasi otomatis setiap hari untuk mencegah kebosanan dan melatih seluruh komponen sensorimotor.</p>
+                    </div>
+                    <!-- Day Selector -->
+                    <div class="flex gap-1.5 bg-slate-100 p-1.5 rounded-2xl text-xs font-bold text-slate-600 overflow-x-auto w-full sm:w-auto">
+                        <button onclick="setDailyDay('senin')" id="day-senin" class="day-btn active px-3 py-1.5 rounded-xl bg-white shadow-sm text-simba-700">Senin</button>
+                        <button onclick="setDailyDay('selasa')" id="day-selasa" class="day-btn px-3 py-1.5 rounded-xl hover:bg-white/50">Selasa</button>
+                        <button onclick="setDailyDay('rabu')" id="day-rabu" class="day-btn px-3 py-1.5 rounded-xl hover:bg-white/50">Rabu</button>
+                        <button onclick="setDailyDay('kamis')" id="day-kamis" class="day-btn px-3 py-1.5 rounded-xl hover:bg-white/50">Kamis</button>
+                        <button onclick="setDailyDay('jumat')" id="day-jumat" class="day-btn px-3 py-1.5 rounded-xl hover:bg-white/50">Jumat</button>
+                    </div>
+                </div>
+
+                <!-- Active Day Schedule Tasks -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-4">
+                        <h3 class="font-bold text-slate-900 text-lg" id="daily-day-title">Jadwal Hari Senin</h3>
+                        <span class="text-xs bg-simba-100 text-simba-800 font-bold px-3 py-1 rounded-full"><i class="fa-solid fa-clock mr-1"></i> Total Estimasi: 20 Menit</span>
+                    </div>
+
+                    <div class="space-y-4" id="daily-tasks-list">
+                        <!-- Dynamic via JS -->
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex justify-between items-center">
+                        <span class="text-xs text-slate-500">Selesaikan seluruh modul untuk mempertahankan <strong class="text-amber-600">Streak Latihan</strong></span>
+                        <button onclick="finishDailySession()" class="bg-simba-600 hover:bg-simba-700 text-white font-bold px-6 py-2.5 rounded-xl text-xs transition shadow-md">
+                            Simpan Progress & Selesai <i class="fa-solid fa-check ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SMART EXERCISE RECOMMENDATION ==================== -->
+        <section id="sec-smart-rec" class="tab-content hidden">
+            <div class="max-w-4xl mx-auto px-4 py-8 space-y-8">
+                <div class="bg-gradient-to-r from-purple-900 to-indigo-900 text-white rounded-3xl p-8 shadow-md">
+                    <div class="flex items-center gap-3 mb-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-300 text-2xl"></i>
+                        <h2 class="text-2xl font-extrabold">Smart Exercise Recommendation</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-purple-200">
+                        Sistem rekomendasi otomatis SIMBA. Pilih keluhan atau gangguan fungsional yang Anda rasakan hari ini, dan algoritma SIMBA akan menyusun kombinasi papan terapi secara presisi.
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+                    <h3 class="font-bold text-slate-900 text-base">Pilih Keluhan / Gangguan yang Dirasakan:</h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <label class="flex items-center p-4 bg-slate-50 rounded-2xl border border-slate-200 cursor-pointer hover:border-purple-300 transition">
+                            <input type="checkbox" value="grip" class="smart-check w-5 h-5 text-purple-600 rounded">
+                            <div class="ml-3">
+                                <span class="font-bold text-slate-800 text-sm block">Sulit Menggenggam Benda</span>
+                                <span class="text-xs text-slate-500">Lemah memegang gelas, botol, atau pegangan pintu.</span>
+                            </div>
+                        </label>
+                        <label class="flex items-center p-4 bg-slate-50 rounded-2xl border border-slate-200 cursor-pointer hover:border-purple-300 transition">
+                            <input type="checkbox" value="pinch" class="smart-check w-5 h-5 text-purple-600 rounded">
+                            <div class="ml-3">
+                                <span class="font-bold text-slate-800 text-sm block">Sulit Mencubit / Mengambil Benda Kecil</span>
+                                <span class="text-xs text-slate-500">Kesulitan memegang kancing, uang koin, atau pulpen.</span>
+                            </div>
+                        </label>
+                        <label class="flex items-center p-4 bg-slate-50 rounded-2xl border border-slate-200 cursor-pointer hover:border-purple-300 transition">
+                            <input type="checkbox" value="coordination" class="smart-check w-5 h-5 text-purple-600 rounded">
+                            <div class="ml-3">
+                                <span class="font-bold text-slate-800 text-sm block">Gangguan Koordinasi & Kecepatan</span>
+                                <span class="text-xs text-slate-500">Gerakan terasa kaku, terlambat, atau gemetar.</span>
+                            </div>
+                        </label>
+                        <label class="flex items-center p-4 bg-slate-50 rounded-2xl border border-slate-200 cursor-pointer hover:border-purple-300 transition">
+                            <input type="checkbox" value="sensory" class="smart-check w-5 h-5 text-purple-600 rounded">
+                            <div class="ml-3">
+                                <span class="font-bold text-slate-800 text-sm block">Sensasi Mati Rasa / Berkurang</span>
+                                <span class="text-xs text-slate-500">Kurang peka membedakan permukaan atau suhu.</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <button onclick="generateSmartRecommendation()" class="w-full bg-purple-700 hover:bg-purple-800 text-white font-bold py-3.5 rounded-2xl transition shadow-md flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-gears"></i> Generate Rekomendasi Latihan Terarah
+                    </button>
+
+                    <!-- Recommendation Output -->
+                    <div id="smart-rec-output" class="hidden space-y-4 pt-6 border-t border-slate-200">
+                        <h4 class="font-bold text-slate-900 text-sm flex items-center gap-2 text-purple-900">
+                            <i class="fa-solid fa-list-check"></i> Paket Latihan Rekomendasi SIMBA:
+                        </h4>
+                        <div id="smart-rec-list" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== STROKE ACADEMY SECTION ==================== -->
+        <section id="sec-academy" class="tab-content hidden">
+            <div class="max-w-7xl mx-auto px-4 py-8 space-y-12">
+
+                <!-- Header -->
+                <div class="text-center max-w-3xl mx-auto space-y-3">
+                    <span class="text-xs font-extrabold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full uppercase tracking-widest border border-indigo-200">Pusat Literasi Digital</span>
+                    <h2 class="text-3xl font-extrabold text-slate-900">STROKE ACADEMY</h2>
+                    <p class="text-sm text-slate-600">Learn. Understand. Recover. Materi disusun berbasis pedoman klinis dengan bahasa yang sederhana, ilustratif, dan praktis.</p>
+                </div>
+
+                <!-- FAST Emergency Interactive Card -->
+                <div class="bg-gradient-to-r from-rose-600 to-red-700 text-white rounded-3xl p-6 sm:p-8 shadow-xl">
+                    <div class="flex items-center gap-3 mb-4">
+                        <i class="fa-solid fa-bolt text-amber-300 text-3xl animate-bounce"></i>
+                        <h3 class="text-xl font-extrabold">Gejala Dini Stroke: Metode FAST</h3>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                        <div class="bg-white/10 p-4 rounded-2xl backdrop-blur">
+                            <div class="text-3xl font-black text-amber-300 mb-1">F</div>
+                            <div class="font-bold text-xs uppercase">Face (Wajah)</div>
+                            <p class="text-[11px] text-rose-100 mt-1">Wajah pencong/asimetris saat tersenyum.</p>
+                        </div>
+                        <div class="bg-white/10 p-4 rounded-2xl backdrop-blur">
+                            <div class="text-3xl font-black text-amber-300 mb-1">A</div>
+                            <div class="font-bold text-xs uppercase">Arms (Lengan)</div>
+                            <p class="text-[11px] text-rose-100 mt-1">Salah satu lengan lemah/jatuh saat diangkat.</p>
+                        </div>
+                        <div class="bg-white/10 p-4 rounded-2xl backdrop-blur">
+                            <div class="text-3xl font-black text-amber-300 mb-1">S</div>
+                            <div class="font-bold text-xs uppercase">Speech (Bicara)</div>
+                            <p class="text-[11px] text-rose-100 mt-1">Bicara pelo, tidak jelas, atau sulit mengerti.</p>
+                        </div>
+                        <div class="bg-white/10 p-4 rounded-2xl backdrop-blur">
+                            <div class="text-3xl font-black text-amber-300 mb-1">T</div>
+                            <div class="font-bold text-xs uppercase">Time (Waktu)</div>
+                            <p class="text-[11px] text-rose-100 mt-1">Segera hubungi IGD / Rumah Sakit terdekat!</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-center text-xs text-rose-100 font-medium">
+                        💡 <strong>Tahukah Anda?</strong> Sekitar 80% kejadian stroke dapat dicegah melalui pengendalian faktor risiko & perubahan gaya hidup.
+                    </div>
+                </div>
+
+                <!-- Academic Articles Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Mengenal & Faktor Risiko -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="w-10 h-10 bg-indigo-100 text-indigo-700 rounded-xl flex items-center justify-center text-lg font-bold">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg">1 & 2. Mengenal Stroke & Faktor Risiko</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Stroke terjadi saat aliran darah ke otak terganggu (Iskemik/Sumbatan atau Hemoragik/Pendarahan).
+                        </p>
+                        <div class="text-xs space-y-2">
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <strong>Faktor Tak Dapat Diubah:</strong> Usia, Jenis Kelamin, Riwayat Keluarga.
+                            </div>
+                            <div class="bg-amber-50 p-3 rounded-xl border border-amber-100 text-amber-900">
+                                <strong>Dapat Dikendalikan:</strong> Hipertensi, Diabetes, Kolesterol, Obesitas, Merokok.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Golden Period & Neuroplasticity -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="w-10 h-10 bg-simba-100 text-simba-700 rounded-xl flex items-center justify-center text-lg font-bold">
+                            <i class="fa-solid fa-stopwatch"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg">3 & 4. Golden Period & Neuroplastisitas</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Rehabilitasi dini memanfaatkan <strong>Neuroplastisitas</strong>, yaitu kemampuan ajaib otak membentuk koneksi saraf baru untuk menggantikan area terganggu.
+                        </p>
+                        <blockquote class="bg-simba-50 italic text-xs p-3 rounded-xl border-l-4 border-simba-500 text-simba-900 font-medium">
+                            "Pemulihan adalah proses. Latihan kecil yang dilakukan secara konsisten akan memberikan perubahan besar."
+                        </blockquote>
+                    </div>
+
+                    <!-- Nutrisi Stroke -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="w-10 h-10 bg-emerald-100 text-emerald-700 rounded-xl flex items-center justify-center text-lg font-bold">
+                            <i class="fa-solid fa-carrot"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg">6. Nutrisi Pemulihan Stroke</h3>
+                        <div class="text-xs space-y-2 text-slate-600">
+                            <p><strong>Dianjurkan:</strong> Sayuran hijau, buah-buahan, ikan kaya Omega-3, kacang-kacangan, protein tanpa lemak.</p>
+                            <p><strong>Dibatasi:</strong> Garam berlebihan (&lt;1 sendok teh/hari), gula tinggi, lemak jenuh.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Myth vs Fact Interactive Accordion -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+                    <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-[#000] fa-circle-question text-amber-500"></i> Mitos vs Fakta Rehabilitasi Stroke
+                    </h3>
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="p-4 bg-rose-50 rounded-2xl border border-rose-100">
+                            <span class="font-extrabold text-rose-700 block text-xs uppercase">❌ MITOS:</span>
+                            <p class="font-semibold text-slate-800 mt-0.5">Pasien stroke harus banyak beristirahat di kasur dan tidak boleh banyak bergerak.</p>
+                            <span class="font-extrabold text-emerald-700 block text-xs uppercase mt-2">✅ FAKTA:</span>
+                            <p class="text-slate-600">Latihan terstruktur yang aman justru sangat penting sesegera mungkin untuk mencegah kekakuan sendi dan menstimulasi pemulihan saraf otak.</p>
+                        </div>
+                        <div class="p-4 bg-rose-50 rounded-2xl border border-rose-100">
+                            <span class="font-extrabold text-rose-700 block text-xs uppercase">❌ MITOS:</span>
+                            <p class="font-semibold text-slate-800 mt-0.5">Pemulihan stroke hanya bisa terjadi dalam 6 bulan pertama saja.</p>
+                            <span class="font-extrabold text-emerald-700 block text-xs uppercase mt-2">✅ FAKTA:</span>
+                            <p class="text-slate-600">Otak memiliki neuroplastisitas seumur hidup. Pasien dapat terus mengalami peningkatan fungsi bahkan bertahun-tahun pasca stroke jika rutin berlatih.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stroke Knowledge Check (Quiz) -->
+                <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-10 shadow-xl space-y-6">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                        <div>
+                            <span class="text-xs text-simba-400 font-bold uppercase tracking-wider block">Kuis Evaluasi</span>
+                            <h3 class="text-2xl font-bold">🧩 Stroke Knowledge Check</h3>
+                        </div>
+                        <span id="quiz-score-badge" class="bg-simba-500 text-slate-900 font-extrabold text-xs px-3 py-1.5 rounded-full">Skor: 0</span>
+                    </div>
+
+                    <div id="quiz-container" class="space-y-6 text-sm">
+                        <!-- Q1 -->
+                        <div class="space-y-3">
+                            <p class="font-semibold text-slate-200">1. Apa arti huruf "A" pada tanda bahaya awal metode FAST?</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                                <button onclick="answerQuiz(1, false, this)" class="quiz-btn bg-slate-800 hover:bg-slate-700 p-3 rounded-xl text-left border border-slate-700">A. Asam urat tinggi</button>
+                                <button onclick="answerQuiz(1, true, this)" class="quiz-btn bg-slate-800 hover:bg-slate-700 p-3 rounded-xl text-left border border-slate-700">B. Arms (Lengan lemah / sulit diangkat)</button>
+                                <button onclick="answerQuiz(1, false, this)" class="quiz-btn bg-slate-800 hover:bg-slate-700 p-3 rounded-xl text-left border border-slate-700">C. Alergi makanan</button>
+                            </div>
+                        </div>
+                        <!-- Q2 -->
+                        <div class="space-y-3">
+                            <p class="font-semibold text-slate-200">2. Mengapa latihan rehabilitasi harus dimulai sedini mungkin?</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                                <button onclick="answerQuiz(2, true, this)" class="quiz-btn bg-slate-800 hover:bg-slate-700 p-3 rounded-xl text-left border border-slate-700">A. Memanfaatkan kemampuan neuroplastisitas otak</button>
+                                <button onclick="answerQuiz(2, false, this)" class="quiz-btn bg-slate-800 hover:bg-slate-700 p-3 rounded-xl text-left border border-slate-700">B. Agar obat tidak perlu diminum lagi</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== THERAPIST DASHBOARD SECTION ==================== -->
+        <section id="sec-therapist" class="tab-content hidden">
+            <div class="max-w-7xl mx-auto px-4 py-8 space-y-8">
+                <!-- Header -->
+                <div class="bg-slate-900 text-white rounded-3xl p-8 shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <span class="text-xs text-simba-400 font-bold uppercase tracking-widest block">Clinical Management Portal</span>
+                        <h2 class="text-3xl font-extrabold">👨‍⚕️ Therapist Dashboard</h2>
+                        <p class="text-xs text-slate-400 mt-1">Evaluasi pasien, atur target mingguan, berikan catatan medis, dan unduh laporan klinis.</p>
+                    </div>
+                    <button onclick="showAddPatientModal()" class="bg-simba-500 hover:bg-simba-600 text-slate-900 font-bold px-4 py-2.5 rounded-xl text-xs transition flex items-center gap-2">
+                        <i class="fa-solid fa-user-plus"></i> Tambah Pasien Baru
+                    </button>
+                </div>
+
+                <!-- Patient Management List -->
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                        <h3 class="font-bold text-slate-900">Daftar Pasien Terhubung</h3>
+                        <span class="text-xs bg-slate-100 text-slate-600 font-bold px-3 py-1 rounded-full">3 Pasien Aktif</span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs text-slate-600">
+                            <thead class="bg-slate-50 text-slate-700 font-bold uppercase border-b border-slate-200">
+                                <tr>
+                                    <th class="p-4">Pasien</th>
+                                    <th class="p-4">Diagnosis & Sisi</th>
+                                    <th class="p-4">Kepatuhan Latihan</th>
+                                    <th class="p-4">Progress Skor</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-bold text-slate-900">Budi Santoso (58 th)</td>
+                                    <td class="p-4">Stroke Iskemik • Kanan</td>
+                                    <td class="p-4"><span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-full font-bold">92% Sangat Baik</span></td>
+                                    <td class="p-4">80% Tercapai</td>
+                                    <td class="p-4 text-center space-x-1">
+                                        <button onclick="switchTab('reports')" class="bg-simba-100 text-simba-800 hover:bg-simba-200 px-3 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-file-pdf mr-1"></i>Laporan</button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-4 font-bold text-slate-900">Siti Aminah (62 th)</td>
+                                    <td class="p-4">Stroke Hemoragik • Kiri</td>
+                                    <td class="p-4"><span class="px-2.5 py-1 bg-amber-100 text-amber-800 rounded-full font-bold">75% Cukup</span></td>
+                                    <td class="p-4">60% Tercapai</td>
+                                    <td class="p-4 text-center space-x-1">
+                                        <button onclick="switchTab('reports')" class="bg-simba-100 text-simba-800 hover:bg-simba-200 px-3 py-1.5 rounded-lg font-bold"><i class="fa-solid fa-file-pdf mr-1"></i>Laporan</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Therapist Notes Form -->
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="font-bold text-slate-900 text-base">Berikan Catatan & Penyesuaian Target Klinis:</h3>
+                    <textarea id="therapist-notes-input" rows="3" class="w-full text-xs p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-simba-500 focus:outline-none" placeholder="Tuliskan catatan evaluasi mingguan, misalnya: Tingkatkan repetisi Spinner Training dan tambahkan porsi Whiteboard Level 2..."></textarea>
+                    <button onclick="saveTherapistNotes()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-5 py-2 rounded-xl text-xs transition">
+                        Simpan Catatan Evaluasi
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== FAMILY SUPPORT SECTION ==================== -->
+        <section id="sec-family" class="tab-content hidden">
+            <div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+                <!-- Header -->
+                <div class="bg-gradient-to-r from-rose-700 to-pink-700 text-white rounded-3xl p-8 shadow-md">
+                    <span class="text-xs font-semibold text-rose-200 uppercase tracking-widest block mb-1">Mitra Utama Pemulihan Pasien</span>
+                    <h2 class="text-3xl font-extrabold">👨‍👩‍👦 FAMILY CORNER & PENDAMPING</h2>
+                    <p class="text-sm text-rose-100 mt-2 max-w-2xl">
+                        Dukungan keluarga dan caregiver merupakan kunci keberhasilan rehabilitasi pasca stroke. Dapatkan panduan praktis agar proses pendampingan aman, efektif, dan penuh empati.
+                    </p>
+                </div>
+
+                <!-- Caregiver Advice Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                        <div class="w-10 h-10 bg-emerald-100 text-emerald-700 rounded-xl flex items-center justify-center font-bold text-lg"><i class="fa-solid fa-chair"></i></div>
+                        <h3 class="font-bold text-slate-900 text-base">Posisi Duduk yang Benar</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Pastikan punggung tegak bersandar, kedua kaki menapak rata di lantai, dan siku bertumpu nyaman di meja saat menggunakan papan SIMBA.
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                        <div class="w-10 h-10 bg-blue-100 text-blue-700 rounded-xl flex items-center justify-center font-bold text-lg"><i class="fa-solid fa-shield-halved"></i></div>
+                        <h3 class="font-bold text-slate-900 text-base">Mencegah Cedera & Kompensasi</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Hindari gerakan kompensasi seperti memiringkan bahu atau mengangkat tubuh. Jangan memaksa jika pasien merasakan nyeri tajam.
+                        </p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                        <div class="w-10 h-10 bg-amber-100 text-amber-700 rounded-xl flex items-center justify-center font-bold text-lg"><i class="fa-solid fa-heart text-amber-600"></i></div>
+                        <h3 class="font-bold text-slate-900 text-base">Dukungan Psikologis & Motivasi</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Berikan pujian atas setiap kemajuan kecil. Hindari menunjukkan rasa frustrasi di depan pasien agar emosi dan semangat pasien tetap stabil.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Common Mistakes Warning Box -->
+                <div class="bg-rose-50 border-l-4 border-rose-500 p-6 rounded-r-3xl space-y-3 text-xs sm:text-sm">
+                    <h4 class="font-bold text-rose-900 text-base flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-600"></i> Kesalahan Umum Caregiver yang Harus Dihindari:
+                    </h4>
+                    <ul class="list-disc list-inside space-y-1.5 text-rose-800">
+                        <li>Terlalu cepat membantu sebelum pasien berusaha mencoba gerakannya sendiri.</li>
+                        <li>Memaksa durasi latihan melebihi ambang batas kelelahan fisik pasien.</li>
+                        <li>Menarik atau memegang sendi bahu yang lemah terlalu keras.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== REPORTS & ACHIEVEMENTS SECTION ==================== -->
+        <section id="sec-reports" class="tab-content hidden">
+            <div class="max-w-5xl mx-auto px-4 py-8 space-y-8">
+
+                <!-- GAMIFICATION BADGES -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-4">
+                        <div>
+                            <span class="text-xs font-bold text-amber-600 uppercase tracking-wider block">Sistem Lencana Motivasi</span>
+                            <h3 class="text-xl font-bold text-slate-900">🏆 Achievement & Badge System</h3>
+                        </div>
+                        <span class="text-xs bg-amber-100 text-amber-900 font-extrabold px-3 py-1 rounded-full">Level 3: Active Fighter</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col items-center space-y-2">
+                            <div class="text-4xl text-amber-700"><i class="fa-solid fa-award"></i></div>
+                            <h4 class="font-bold text-slate-800 text-sm">🥉 Beginner Fighter</h4>
+                            <p class="text-[11px] text-slate-500">Selesaikan 3 Sesi Latihan Pertama</p>
+                            <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">Unlocked</span>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col items-center space-y-2">
+                            <div class="text-4xl text-slate-400"><i class="fa-solid fa-medal"></i></div>
+                            <h4 class="font-bold text-slate-800 text-sm">🥈 Consistent Fighter</h4>
+                            <p class="text-[11px] text-slate-500">Latihan 7 Hari Berturut-turut</p>
+                            <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">Unlocked</span>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col items-center space-y-2 opacity-60">
+                            <div class="text-4xl text-amber-400"><i class="fa-solid fa-crown"></i></div>
+                            <h4 class="font-bold text-slate-800 text-sm">🥇 Recovery Champion</h4>
+                            <p class="text-[11px] text-slate-500">Capai Progress 90% Seluruh Komponen</p>
+                            <span class="text-[10px] bg-slate-200 text-slate-600 font-bold px-2 py-0.5 rounded-full">Locked</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PRINTABLE REHABILITATION REPORT CARD -->
+                <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-lg space-y-6" id="printable-report-area">
+                    <div class="flex justify-between items-start border-b border-slate-200 pb-6">
+                        <div>
+                            <span class="text-xs text-simba-600 font-extrabold uppercase tracking-widest block">Laporan Resmi Pemulihan</span>
+                            <h2 class="text-2xl font-black text-slate-900">REHABILITATION PROGRESS REPORT</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">SIMBA Digital Companion • Dokumen Rekam Medis Terapi</p>
+                        </div>
+                        <button onclick="window.print()" class="no-print bg-simba-600 hover:bg-simba-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-print"></i> Cetak PDF
+                        </button>
+                    </div>
+
+                    <!-- Report Patient Data -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div>
+                            <span class="text-slate-400 block">Nama Pasien</span>
+                            <strong class="text-slate-800 text-sm">Budi Santoso</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">Diagnosis</span>
+                            <strong class="text-slate-800">Stroke Iskemik (Dextra)</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">Fisioterapis</span>
+                            <strong class="text-slate-800">ft. Sarah Wijaya, S.Ft</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block">Periode Evaluasi</span>
+                            <strong class="text-slate-800">Minggu 1 - Minggu 4</strong>
+                        </div>
+                    </div>
+
+                    <!-- Progress Summary Metrics -->
+                    <div class="space-y-3">
+                        <h4 class="font-bold text-slate-900 text-sm">Hasil Evaluasi Komponen SIMBA:</h4>
+                        <div class="space-y-2 text-xs">
+                            <div>
+                                <div class="flex justify-between font-semibold mb-1">
+                                    <span>Finger Dexterity & Fine Motor</span>
+                                    <span>70% (Meningkat dari 40%)</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                    <div class="bg-simba-600 h-full rounded-full" style="width: 70%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between font-semibold mb-1">
+                                    <span>Koordinasi Mata-Tangan</span>
+                                    <span>82% (Meningkat dari 30%)</span>
+                                </div>
+                                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                                    <div class="bg-teal-600 h-full rounded-full" style="width: 82%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Clinical Notes Area -->
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs space-y-1">
+                        <span class="font-bold text-slate-800 block">Catatan Fisioterapis:</span>
+                        <p class="text-slate-600 italic" id="saved-therapist-note-text">
+                            "Pasien menunjukkan peningkatan signifikan pada koordinasi menggenggam dan jepitan jari. Latihan dilanjutkan ke level Whiteboard 3."
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== MAP OF REHABILITATION ==================== -->
+        <section id="sec-map" class="tab-content hidden">
+            <div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+                    <div>
+                        <span class="text-xs font-bold text-teal-600 uppercase tracking-widest block">Ekosistem Jejaring Nasional</span>
+                        <h2 class="text-2xl font-bold text-slate-900">🌍 Map of Rehabilitation Network</h2>
+                        <p class="text-xs text-slate-500 mt-1">Pantau integrasi unit SIMBA di berbagai rumah sakit, puskesmas, dan klinik fisioterapi mitra.</p>
+                    </div>
+
+                    <!-- Simulated Map Stats -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                        <div class="bg-teal-50 p-4 rounded-2xl border border-teal-100">
+                            <div class="text-2xl font-black text-teal-800">24</div>
+                            <div class="text-xs text-teal-700 font-bold">Fasilitas RS & Klinik</div>
+                        </div>
+                        <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                            <div class="text-2xl font-black text-emerald-800">1,420</div>
+                            <div class="text-xs text-emerald-700 font-bold">Pasien Aktif Terhubung</div>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-2xl border border-blue-100">
+                            <div class="text-2xl font-black text-blue-800">88%</div>
+                            <div class="text-xs text-blue-700 font-bold">Tingkat Kepatuhan</div>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-2xl border border-purple-100">
+                            <div class="text-2xl font-black text-purple-800">94%</div>
+                            <div class="text-xs text-purple-700 font-bold">Penyelesaian Terapi</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- EMERGENCY MODAL -->
+    <div id="modal-emergency" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-6 shadow-2xl animate-in fade-in duration-200">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-rose-600 text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Kontak Darurat Stroke
+                </h3>
+                <button onclick="closeEmergencyModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <a href="tel:119" class="flex items-center justify-between p-4 bg-rose-50 rounded-2xl border border-rose-200 text-rose-900 font-bold hover:bg-rose-100">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-phone text-lg"></i> Nomor Darurat Ambulans</span>
+                    <span class="text-base font-black">119</span>
+                </a>
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-1">
+                    <span class="font-bold text-slate-800">Fisioterapis / Penanggung Jawab:</span>
+                    <p class="text-slate-600">ft. Sarah Wijaya - 0812-3456-7890</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXERCISE DETAIL MODAL -->
+    <div id="modal-exercise" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-slate-900 text-lg" id="modal-ex-title">Detail Latihan SIMBA</h3>
+                <button onclick="closeExerciseModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+            </div>
+            <div id="modal-ex-body" class="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                <!-- Content populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-white border-t border-slate-800 py-8 px-4 text-center text-xs text-slate-400 no-print mt-auto">
+        <div class="max-w-6xl mx-auto space-y-3">
+            <div class="flex justify-center items-center gap-2 font-bold text-sm text-white">
+                <span>SIMBA Digital Companion</span>
+            </div>
+            <p>Empowering Stroke Recovery Through Smart Rehabilitation Ecosystem</p>
+            <p class="text-[10px] text-slate-500">© 2026 SIMBA Companion. Hak Cipta Dilindungi Undang-Undang.</p>
+        </div>
+    </footer>
+
+    <script>
+        // GLOBAL APP STATE
+        const state = {
+            activeTab: 'home',
+            dailyDay: 'senin',
+            quizScore: 0,
+            calculatorTarget: 5,
+            calculatorScore: 0,
+            therapistNote: "Pasien menunjukkan peningkatan signifikan pada koordinasi menggenggam dan jepitan jari. Latihan dilanjutkan ke level Whiteboard 3."
+        };
+
+        // DAILY SCHEDULE DATA
+        const dailySchedules = {
+            senin: [
+                { name: 'Zipper Training', reps: '10x', target: 'Koordinasi Bilateral', icon: 'fa-file-zipper', color: 'indigo', done: true },
+                { name: 'Spinner Training', reps: '15x', target: 'Pronasi-Supinasi', icon: 'fa-arrows-rotate', color: 'cyan', done: true },
+                { name: 'Calculator Training', reps: '20x', target: 'Finger Isolation', icon: 'fa-calculator', color: 'emerald', done: false },
+                { name: 'Texture Sensory', reps: '5 menit', target: 'Tactile Perception', icon: 'fa-feather', color: 'purple', done: false }
+            ],
+            selasa: [
+                { name: 'Pom-Pom Transfer', reps: '20 Benda', target: 'Pinch Grip', icon: 'fa-hand-holding-dots', color: 'pink', done: false },
+                { name: 'Bell Training', reps: '15x', target: 'Grip Strength', icon: 'fa-bell', color: 'amber', done: false },
+                { name: 'Whiteboard Tracing Level 2', reps: '10 menit', target: 'Hand-Eye Control', icon: 'fa-pen-line', color: 'blue', done: false }
+            ],
+            rabu: [
+                { name: 'Ball Transfer Training', reps: '15 Bola', target: 'Grasp & Release', icon: 'fa-bowling-ball', color: 'teal', done: false },
+                { name: 'Zipper Training', reps: '10x', target: 'Sequencing Movement', icon: 'fa-file-zipper', color: 'indigo', done: false },
+                { name: 'Calculator Training', reps: '20x', target: 'Reaction Speed', icon: 'fa-calculator', color: 'emerald', done: false }
+            ],
+            kamis: [
+                { name: 'Spinner Training', reps: '20 Putaran', target: 'Wrist Stability', icon: 'fa-arrows-rotate', color: 'cyan', done: false },
+                { name: 'Texture Sensory', reps: '10 menit', target: 'Sensory Re-education', icon: 'fa-feather', color: 'purple', done: false }
+            ],
+            jumat: [
+                { name: 'Whiteboard Tracing Level 3', reps: '10 menit', target: 'Writing Preparation', icon: 'fa-pen-line', color: 'blue', done: false },
+                { name: 'Bell Training', reps: '15x', target: 'Endurance Grip', icon: 'fa-bell', color: 'amber', done: false }
+            ]
+        };
+
+        // EXERCISE MODAL CONTENT DATABASE
+        const exerciseDetails = {
+            zipper: {
+                title: "1. Zipper Training (Latihan Resleting)",
+                body: `
+                    <p><strong>Tujuan Terapi:</strong> Meningkatkan koordinasi bilateral kedua tangan, melatih finger dexterity, dan koordinasi mata-tangan.</p>
+                    <p><strong>Cara Melakukan:</strong> Duduk tegak. Pegang bagian bawah resleting dengan tangan sehat. Gunakan tangan terdampak untuk menarik resleting ke atas hingga penuh, lalu turunkan perlahan.</p>
+                    <p><strong>Dosis Latihan:</strong> 10 Repetisi, 2–3 Set (Istirahat 30 detik antar set).</p>
+                    <p><strong>Manfaat Klinis:</strong> Mempermudah aktivitas berpakaian secara mandiri (ADL).</p>
+                `
+            },
+            spinner: {
+                title: "2. Spinner Training",
+                body: `
+                    <p><strong>Tujuan Terapi:</strong> Melatih gerakan pronasi dan supinasi lengan bawah serta stabilitas pergelangan tangan.</p>
+                    <p><strong>Cara Melakukan:</strong> Pegang spinner menggunakan tangan terdampak. Putar searah jarum jam 10 kali, lalu berlawanan 10 kali tanpa kompensasi bahu.</p>
+                    <p><strong>Dosis Latihan:</strong> 20 putaran, 2 set.</p>
+                    <p><strong>Manfaat Klinis:</strong> Mendukung aktivitas memutar gagang pintu atau membuka tutup botol.</p>
+                `
+            },
+            pompom: {
+                title: "3. Pom-Pom Transfer",
+                body: `
+                    <p><strong>Tujuan Terapi:</strong> Melatih pinch grip (jepitan ibu jari & telunjuk) dan kekuatan jari.</p>
+                    <p><strong>Cara Melakukan:</strong> Ambil pom-pom satu per satu menggunakan pinch grip tangan terdampak dan pindahkan ke wadah lain.</p>
+                    <p><strong>Dosis Latihan:</strong> 15–20 benda, 2 set.</p>
+                `
+            },
+            calculator: {
+                title: "4. Calculator Training",
+                body: `
+                    <p><strong>Tujuan Terapi:</strong> Melatih finger isolation, motor planning, dan reaction time.</p>
+                    <p><strong>Cara Melakukan:</strong> Tekan angka pada keypad sesuai pola instruksi digital (1-5 berurutan, ganjil, genap, acak).</p>
+                    <p><strong>Dosis Latihan:</strong> 20 kali penekanan, 2 set.</p>
+                `
+            },
+            bell: {
+                title: "5. Bell Training",
+                body: `
+                    <p><strong>Tujuan Terapi:</strong> Meningkatkan hand grip strength dan koordinasi genggaman.</p>
+                    <p><strong>Cara Melakukan:</strong> Genggam bel dengan tangan terdampak, tekan hingga berbunyi, lalu lepaskan perlahan.</p>
+                    <p><strong>Dosis Latihan:</strong> 15 repetisi, 3 set.</p>
+                `
+            },
+            texture: {
+                title: "6. Texture Sensory Training",
+                body: `
+                    <p><strong>Tujuan Terapi:</strong> Sensory re-education & tactile discrimination.</p>
+                    <p><strong>Cara Melakukan:</strong> Raba permukaan rumput sintetis, spons, bulu halus, dan permukaan kasar/licin dengan mata terbuka dan tertutup.</p>
+                    <p><strong>Dosis Latihan:</strong> 5–10 menit harian.</p>
+                `
+            },
+            whiteboard: {
+                title: "9. Whiteboard Training (Papan Tulis)",
+                body: `
+                    <p><strong>Tujuan Terapi:</strong> Meningkatkan koordinasi visual-motor dan kontrol menggenggam alat tulis.</p>
+                    <p><strong>Progress Level:</strong></p>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li>Level 1: Garis lurus</li>
+                        <li>Level 2: Lingkaran & Kotak</li>
+                        <li>Level 3: Menulis angka 1-10</li>
+                        <li>Level 4: Menulis nama sendiri</li>
+                        <li>Level 5: Menyalin kalimat pendek</li>
+                    </ul>
+                `
+            },
+            ball: {
+                title: "10. Ball Transfer Training",
+                body: `
+                    <p><strong>Tujuan Terapi:</strong> Melatih grasp, release control, dan ketepatan gerakan.</p>
+                    <p><strong>Progress Level:</strong> Bola besar -> Bola sedang -> Bola kecil -> Memindahkan dengan penjepit (tweezer).</p>
+                `
+            }
+        };
+
+        // INITIALIZE APPLICATION ON LOAD
+        window.onload = function() {
+            initChart();
+            initCanvas();
+            renderDailySchedule();
+        };
+
+        // TAB SWITCHING NAVIGATION
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const targetSec = document.getElementById(`sec-${tabId}`);
+            if (targetSec) targetSec.classList.remove('hidden');
+
+            // Update nav button highlights
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-simba-700', 'bg-simba-50', 'font-semibold');
+                btn.classList.add('text-slate-600');
+            });
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            if (activeNav) {
+                activeNav.classList.add('text-simba-700', 'bg-simba-50', 'font-semibold');
+                activeNav.classList.remove('text-slate-600');
+            }
+
+            // Mobile menu collapse
+            document.getElementById('mobile-menu').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // CHART.JS INITIALIZATION
+        function initChart() {
+            const ctx = document.getElementById('patientProgressChart');
+            if (!ctx) return;
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4'],
+                    datasets: [
+                        {
+                            label: 'Finger Dexterity (%)',
+                            data: [40, 55, 70, 85],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Koordinasi Tangan (%)',
+                            data: [30, 48, 68, 82],
+                            borderColor: '#0284c7',
+                            backgroundColor: 'rgba(2, 132, 199, 0.1)',
+                            fill: true,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' }
+                    },
+                    scales: {
+                        y: { min: 0, max: 100 }
+                    }
+                }
+            });
+        }
+
+        // EXERCISE FILTER
+        function filterExercise(cat) {
+            document.querySelectorAll('.ex-tab-btn').forEach(btn => {
+                btn.classList.remove('bg-simba-600', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-600');
+            });
+            event.target.classList.add('bg-simba-600', 'text-white');
+
+            const cards = document.querySelectorAll('.ex-card');
+            cards.forEach(card => {
+                if (cat === 'all' || card.classList.contains(cat)) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // DAILY SCHEDULE LOGIC
+        function setDailyDay(day) {
+            state.dailyDay = day;
+            document.querySelectorAll('.day-btn').forEach(btn => btn.classList.remove('active', 'bg-white', 'text-simba-700', 'shadow-sm'));
+            document.getElementById(`day-${day}`).classList.add('active', 'bg-white', 'text-simba-700', 'shadow-sm');
+            renderDailySchedule();
+        }
+
+        function renderDailySchedule() {
+            const container = document.getElementById('daily-tasks-list');
+            const dayTitle = document.getElementById('daily-day-title');
+            const tasks = dailySchedules[state.dailyDay] || [];
+
+            dayTitle.innerText = `Jadwal Hari ${state.dailyDay.charAt(0).toUpperCase() + state.dailyDay.slice(1)}`;
+
+            container.innerHTML = tasks.map((task, idx) => `
+                <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-${task.color}-100 text-${task.color}-700 flex items-center justify-center text-lg">
+                            <i class="fa-solid ${task.icon}"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-800 text-sm">${task.name} (${task.reps})</h4>
+                            <span class="text-xs text-slate-500">Target: ${task.target}</span>
+                        </div>
+                    </div>
+                    <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleDailyTask('${state.dailyDay}', ${idx})" class="w-5 h-5 text-simba-600 rounded cursor-pointer">
+                </div>
+            `).join('');
+        }
+
+        function toggleDailyTask(day, idx) {
+            dailySchedules[day][idx].done = !dailySchedules[day][idx].done;
+        }
+
+        function finishDailySession() {
+            alert('🎉 Selamat! Sesi latihan harian telah dicatat. Streak latihan Anda dipertahankan!');
+            switchTab('dashboard');
+        }
+
+        // INTERACTIVE CALCULATOR SIMULATOR
+        function pressCalcSim(num) {
+            if (num === state.calculatorTarget) {
+                state.calculatorScore += 1;
+                state.calculatorTarget = Math.floor(Math.random() * 6) + 1;
+                document.getElementById('calc-target-num').innerText = state.calculatorTarget;
+                document.getElementById('calc-sim-feedback').innerText = `Hebat! Score: ${state.calculatorScore} / 5`;
+                if (state.calculatorScore >= 5) {
+                    document.getElementById('calc-sim-feedback').innerText = `🏆 Modul Kalkulator Selesai! Score: 5/5`;
+                }
+            } else {
+                document.getElementById('calc-sim-feedback').innerText = `Coba lagi! Tekan angka ${state.calculatorTarget}`;
+            }
+        }
+
+        // AUDIO BELL SIMULATOR (WEB AUDIO API)
+        function ringBellSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime); // A5 note
+                gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.2);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 1.2);
+            } catch (e) {
+                console.log('Audio Context Error:', e);
+            }
+        }
+
+        // CANVAS TRACING SIMULATOR
+        let isTracing = false;
+        function initCanvas() {
+            const canvas = document.getElementById('traceCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            // Draw guide lines
+            drawCanvasGuide(ctx, canvas);
+
+            canvas.addEventListener('mousedown', () => isTracing = true);
+            canvas.addEventListener('mouseup', () => { isTracing = false; ctx.beginPath(); });
+            canvas.addEventListener('mousemove', (e) => drawTrace(e, canvas, ctx));
+
+            // Touch events
+            canvas.addEventListener('touchstart', (e) => { isTracing = true; e.preventDefault(); });
+            canvas.addEventListener('touchend', () => { isTracing = false; ctx.beginPath(); });
+            canvas.addEventListener('touchmove', (e) => {
+                const touch = e.touches[0];
+                const rect = canvas.getBoundingClientRect();
+                drawTrace({ clientX: touch.clientX, clientY: touch.clientY }, canvas, ctx);
+            });
+        }
+
+        function drawCanvasGuide(ctx, canvas) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+
+            // Straight line
+            ctx.beginPath();
+            ctx.moveTo(30, 40);
+            ctx.lineTo(470, 40);
+            ctx.stroke();
+
+            // Circle
+            ctx.beginPath();
+            ctx.arc(100, 100, 30, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+        }
+
+        function drawTrace(e, canvas, ctx) {
+            if (!isTracing) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#059669';
+
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        function clearTraceCanvas() {
+            const canvas = document.getElementById('traceCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            drawCanvasGuide(ctx, canvas);
+        }
+
+        // SMART RECOMMENDATION GENERATOR
+        function generateSmartRecommendation() {
+            const checks = document.querySelectorAll('.smart-check:checked');
+            const outputDiv = document.getElementById('smart-rec-output');
+            const listDiv = document.getElementById('smart-rec-list');
+
+            if (checks.length === 0) {
+                alert('Pilih setidaknya satu keluhan untuk membuat rekomendasi!');
+                return;
+            }
+
+            let recs = [];
+            checks.forEach(c => {
+                if (c.value === 'grip') recs.push('Bell Training (3 set x 15) & Ball Transfer Bola Besar');
+                if (c.value === 'pinch') recs.push('Pom-Pom Transfer & Zipper Training');
+                if (c.value === 'coordination') recs.push('Calculator Training & Spinner Training');
+                if (c.value === 'sensory') recs.push('Texture Sensory Training & Whiteboard Level 1');
+            });
+
+            listDiv.innerHTML = recs.map(r => `
+                <div class="p-3 bg-purple-50 rounded-xl text-purple-900 border border-purple-200 text-xs font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-circle-check text-purple-600"></i> ${r}
+                </div>
+            `).join('');
+
+            outputDiv.classList.remove('hidden');
+        }
+
+        // QUIZ LOGIC
+        function answerQuiz(qNum, isCorrect, btn) {
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.quiz-btn').forEach(b => b.disabled = true);
+            if (isCorrect) {
+                btn.classList.add('bg-emerald-600', 'text-white');
+                state.quizScore += 50;
+                document.getElementById('quiz-score-badge').innerText = `Skor: ${state.quizScore}`;
+            } else {
+                btn.classList.add('bg-rose-600', 'text-white');
+            }
+        }
+
+        // MODAL HANDLERS
+        function openExerciseModal(key) {
+            const item = exerciseDetails[key];
+            if (!item) return;
+            document.getElementById('modal-ex-title').innerText = item.title;
+            document.getElementById('modal-ex-body').innerHTML = item.body;
+            document.getElementById('modal-exercise').classList.remove('hidden');
+        }
+
+        function closeExerciseModal() {
+            document.getElementById('modal-exercise').classList.add('hidden');
+        }
+
+        function showEmergencyModal() {
+            document.getElementById('modal-emergency').classList.remove('hidden');
+        }
+
+        function closeEmergencyModal() {
+            document.getElementById('modal-emergency').classList.add('hidden');
+        }
+
+        function saveTherapistNotes() {
+            const val = document.getElementById('therapist-notes-input').value;
+            if (val.trim()) {
+                document.getElementById('saved-therapist-note-text').innerText = `"${val}"`;
+                alert('Catatan Fisioterapis berhasil disimpan ke Laporan Pasien!');
+            }
+        }
+    </script>
+</body>
+</html>
